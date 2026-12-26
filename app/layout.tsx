@@ -1,19 +1,19 @@
 import type { Metadata } from 'next'
-import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from '../lib/seo'
 import CookieConsent from '../components/CookieConsent'
 
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+const fraunces = localFont({
+  src: './fonts/fraunces-latin.woff2',
+  weight: '300 600',
   variable: '--font-heading',
   display: 'swap',
 })
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+const jakarta = localFont({
+  src: './fonts/plus-jakarta-sans-latin.woff2',
+  weight: '300 600',
   variable: '--font-body',
   display: 'swap',
 })
