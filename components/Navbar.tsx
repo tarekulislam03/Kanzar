@@ -11,9 +11,11 @@ import {
   MessageCircle,
   ChevronRight,
   Sparkles,
-  Tag
+  Tag,
+  Gift,
+  ShieldCheck
 } from 'lucide-react'
-import AppointmentModal from './AppointmentModal'
+import GetOfferModal from './coupons/GetOfferModal'
 import HallmarkSeal from './HallmarkSeal'
 import WhatsAppIcon from './WhatsAppIcon'
 
@@ -27,7 +29,8 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [isAppointmentOpen, setIsAppointmentOpen] = useState(false)
+  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false)
+  const [hasSubmittedOfferForm, setHasSubmittedOfferForm] = useState(false)
   const [headerHeight, setHeaderHeight] = useState(0)
 
   const pathname = usePathname()
@@ -109,6 +112,39 @@ export default function Navbar() {
   useEffect(() => {
     setMenuOpen(false)
   }, [pathname])
+
+  /* --------------------------------------------------
+     AUTO-POPUP (30s) & 2-MINUTE REMINDER FOR GET OFFER
+  -------------------------------------------------- */
+
+  useEffect(() => {
+    if (
+      pathname.startsWith('/staff') ||
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/login') ||
+      pathname.startsWith('/studio') ||
+      pathname.startsWith('/coupons')
+    ) {
+      return
+    }
+
+    if (hasSubmittedOfferForm || isOfferModalOpen) {
+      return
+    }
+
+    const hasShownInitial =
+      typeof window !== 'undefined' &&
+      window.sessionStorage.getItem('kanzar_offer_initial_shown') === '1'
+
+    const delayMs = hasShownInitial ? 120000 : 30000
+
+    const timer = window.setTimeout(() => {
+      window.sessionStorage.setItem('kanzar_offer_initial_shown', '1')
+      setIsOfferModalOpen(true)
+    }, delayMs)
+
+    return () => window.clearTimeout(timer)
+  }, [pathname, isOfferModalOpen, hasSubmittedOfferForm])
 
   /* --------------------------------------------------
      NAVIGATION
@@ -367,41 +403,60 @@ export default function Navbar() {
                 <WhatsAppIcon className="w-5 h-5" />
               </a>
 
-              {/* Appointment Button */}
+              {/* Admin Portal Button */}
 
-              <button
-                onClick={() =>
-                  setIsAppointmentOpen(true)
-                }
-                className={`
+              <Link
+                href="/admin"
+                className="
                   hidden
-                  md:inline-flex
+                  sm:inline-flex
                   items-center
-                  gap-2
-                  px-5
-                  py-2.5
-                  text-[14px]
+                  gap-1.5
+                  px-3.5
+                  py-2
+                  text-[12px]
                   uppercase
-                  tracking-[0.18em]
+                  tracking-[0.16em]
                   font-medium
                   border
+                  border-[#DEDAD2]
+                  text-[#2A2422]
+                  hover:border-[#C99A94]
+                  hover:text-[#8B4A56]
+                  hover:bg-[#FAF8F3]
                   transition-all
                   duration-300
-                  cursor-pointer
-                  border-[#C99A94]
-                  text-[#9C6B68]
-                  hover:bg-[#C99A94]
-                  hover:text-white
-                `}
+                  whitespace-nowrap
+                "
               >
-                <Calendar className="w-3.5 h-3.5" />
-
-                <span>
-                  Book Appointment
-                </span>
-              </button>
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>Admin</span>
+              </Link>
 
             </div>
+          </div>
+        </div>
+
+        {/* ==================================================
+            TIER 3 — GET OFFER STRIP
+        ================================================== */}
+        <div className="bg-gradient-to-r from-[#F8EAE6] via-[#FDF7F5] to-[#F8EAE6] border-b border-[#DFC0B9]">
+          <div className="max-w-[1400px] mx-auto px-2 sm:px-8 lg:px-12 py-2 flex items-center justify-center gap-2 sm:gap-3 text-[10px] min-[380px]:text-[11px] sm:text-[12px] uppercase tracking-normal sm:tracking-[0.15em] font-bold text-center text-[#7A4F5B] whitespace-nowrap">
+            <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-[#8B4A56]" />
+            <span className="truncate sm:overflow-visible">
+              Redeem exclusive offers
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsOfferModalOpen(true)}
+              className="relative overflow-hidden inline-flex items-center gap-1 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-sm bg-[#8B4A56] text-white hover:bg-[#6E3742] transition-all duration-300 shrink-0 font-extrabold cursor-pointer uppercase shadow-[0_2px_8px_rgba(139,74,86,0.28)]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent offer-glare-sweep"
+              />
+              <span className="relative z-10">Get Offer</span>
+            </button>
           </div>
         </div>
       </header>
@@ -647,6 +702,19 @@ export default function Navbar() {
                       <ChevronRight className="w-4 h-4 text-[#9C6B68] group-hover:translate-x-1 transition-transform" />
                     </Link>
                   </li>
+                  <li>
+                    <Link
+                      href="/admin"
+                      onClick={() => setMenuOpen(false)}
+                      className="font-serif text-lg sm:text-xl text-[#2A2422] hover:text-[#9C6B68] transition-colors font-medium flex items-center justify-between group"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-[#9C6B68]" />
+                        Admin
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-[#9C6B68] group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  </li>
                 </ul>
               </div>
 
@@ -716,13 +784,16 @@ export default function Navbar() {
       </div>
 
       {/* ==================================================
-         APPOINTMENT MODAL
+         GET OFFER MODAL
       ================================================== */}
 
-      <AppointmentModal
-        isOpen={isAppointmentOpen}
+      <GetOfferModal
+        isOpen={isOfferModalOpen}
         onClose={() =>
-          setIsAppointmentOpen(false)
+          setIsOfferModalOpen(false)
+        }
+        onSubmitted={() =>
+          setHasSubmittedOfferForm(true)
         }
       />
     </>

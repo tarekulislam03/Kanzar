@@ -2,7 +2,7 @@ import React from 'react'
 import type { Metadata } from 'next'
 import CatalogGrid from '../../../components/CatalogGrid'
 import HallmarkSeal from '../../../components/HallmarkSeal'
-import { getJewelleryItems } from '../../../lib/sanity'
+import { getJewelleryItems } from '../../../lib/catalog'
 import { SITE_URL } from '../../../lib/seo'
 
 export const metadata: Metadata = {

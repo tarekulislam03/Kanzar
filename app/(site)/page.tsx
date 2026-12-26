@@ -8,7 +8,8 @@ import FeaturedCollection from '../../components/FeaturedCollection'
 import CraftsmanshipSection from '../../components/CraftsmanshipSection'
 import BlogCard from '../../components/BlogCard'
 import StoreContactMapSection from '../../components/StoreContactMapSection'
-import { getJewelleryItems, getBlogPosts } from '../../lib/sanity'
+import { getBlogPosts } from '../../lib/sanity'
+import { getJewelleryItems } from '../../lib/catalog'
 import { getJewelryStoreJsonLd, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from '../../lib/seo'
 
 export const metadata: Metadata = {
